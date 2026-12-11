@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Customer Registration</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f2f4f8;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .container {
+            background: white;
+            width: 380px;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: bold;
+        }
+
+        input {
+            width: 100%;
+            padding: 11px;
+            margin-bottom: 18px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        #message {
+            margin-top: 18px;
+            text-align: center;
+            font-size: 14px;
+        }
+
+        .success {
+            color: green;
+        }
+
+        .error {
+            color: red;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>Customer Registration</h2>
+
+    <form id="registerForm">
+
+        {% csrf_token %}
+
+        <label for="username">Username</label>
+        <input
+            type="text"
+            id="username"
+            name="username"
+            required
+        >
+
+        <label for="email">Email</label>
+        <input
+            type="email"
+            id="email"
+            name="email"
+            required
+        >
+
+        <label for="password">Password</label>
+        <input
+            type="password"
+            id="password"
+            name="password"
+            required
+            minlength="8"
+        >
+
+        <button type="submit" id="registerButton">
+            Register
+        </button>
+
+    </form>
+
+    <div id="message" role="status" aria-live="polite"></div>
+
+</div>
+
+<script>
+
+    const form = document.getElementById("registerForm");
+
+    form.addEventListener("submit", async function(event) {
+
+        // Prevent normal HTML form submission
+        event.preventDefault();
+
+        const username =
+            document.getElementById("username").value.trim();
+
+        const email =
+            document.getElementById("email").value.trim();
+
+        const password =
+            document.getElementById("password").value;
+
+        const csrfToken =
+            form.querySelector('[name="csrfmiddlewaretoken"]').value;
+
+        const button =
+            document.getElementById("registerButton");
+
+        const message =
+            document.getElementById("message");
+
+        button.disabled = true;
+        button.textContent = "Registering...";
+
+        message.textContent = "";
+        message.className = "";
+
+        try {
+
+            // Send data to Django API
+            const response = await fetch("/api/register/", {
+
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json",
+                    "X-CSRFToken": csrfToken
+                },
+
+                body: JSON.stringify({
+                    username: username,
+                    email: email,
+                    password: password
+                })
+
+            });
+
+            // Convert JSON response into JavaScript object
+            const result = await response.json();
+
+            if (response.ok) {
+
+                message.textContent = result.message;
+                message.className = "success";
+
+                form.reset();
+
+            } else {
+
+                message.textContent = result.message;
+                message.className = "error";
+
+            }
+
+        } catch (error) {
+
+            message.textContent =
+                "Unable to connect to the server.";
+
+            message.className = "error";
+
+            console.error(error);
+
+        } finally {
+
+            button.disabled = false;
+            button.textContent = "Register";
+
+        }
+
+    });
+
+</script>
+
+</body>
+</html>
+            
